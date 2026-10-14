@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Authorization</title>
+<style>body{margin:0;background:#F4F5F7;color:#1A1D21;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}.msg{max-width:640px;margin:60px auto;padding:0 20px;text-align:center}.msg h2{font-weight:600}</style>
+</head>
+<body>
+<div class="msg" id="msg"><h2>Loading your form…</h2></div>
+<script type="module">
+  // The signing page. The form's data comes from Spill PRO's server as JSON (keyed by the token in
+  // the link); the page draws the form, the customer signs, the page posts the signature back.
+  // Nothing is stored here: this is a static page on GitHub Pages because Supabase will not serve
+  // HTML from its own domain.
+  import { formPage, signedHtml } from './form.js';
+  const API = 'https://wasthuqfxobockhldpyv.supabase.co/functions/v1/authorize';
+  const q = new URLSearchParams(location.search);
+  const token = q.get('t') || '';
+  const show = (title, sub) => { document.getElementById('msg').innerHTML = `<h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}`; };
+  const render = (html) => { document.open(); document.write(html); document.close(); };
+  if (!/^[A-Za-z0-9_-]{10,80}$/.test(token)) {
+    show('This link is not valid.', 'Please ask the company that sent it for a new one.');
+  } else {
+    fetch(`${API}?t=${encodeURIComponent(token)}&format=json`)
+      .then(async (r) => [r.status, await r.json().catch(() => ({}))])
+      .then(([status, j]) => {
+        if (status !== 200 || !j.view) { show(j.error || 'This link is not valid.', ''); return; }
+        if (j.view.status === 'signed') render(signedHtml(j.view, { thanks: q.get('done') === '1' }));
+        else render(formPage(j.view, `${API}?t=${encodeURIComponent(token)}`));
+      })
+      .catch(() => show('Could not reach the server.', 'Check your connection and try again.'));
+  }
+</script>
+</body>
+</html>
