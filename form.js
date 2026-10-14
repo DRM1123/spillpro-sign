@@ -7,6 +7,9 @@
 // Wording from PRO Spill's "Waste Disposal & Remediation Authorization Form" (Responsible Party
 // Authorization Form.docx, 2026-10-13) plus the deposit section Dave added 2026-10-14.
 export const FIELDS = ['company_name', 'incident_location', 'unit_no', 'plate', 'insurer', 'policy_no', 'rep_name', 'rep_title', 'waste_type', 'office_phone', 'cell_phone', 'fax', 'email', 'print_name', 'sign_title'];
+/** What the customer must fill in before signing (Dave, 2026-10-14). */
+export const REQUIRED = ['company_name', 'insurer', 'policy_no', 'rep_name', 'rep_title', 'office_phone', 'email', 'print_name', 'sign_title'];
+export const missingRequired = (f) => REQUIRED.filter((k) => !f[k]?.trim());
 export const FIELD_LABELS = {
     company_name: 'Company name',
     incident_location: 'Incident location',
@@ -90,7 +93,10 @@ function legal(name) {
   <ul class="legal"><li>Performing environmental remediation and cleanup work at our site(s)</li><li>Managing, transporting, and disposing of waste materials we generate</li><li>Completing and signing waste manifests, disposal records, and regulatory documentation required for the above activities</li></ul>
   <p class="legal">This authorization is valid for 12 months from the date signed and covers all work performed by ${esc(name)} under a mutually agreed scope of work.</p>`;
 }
-const input = (f, k, type = 'text', full = false, required = false) => `<div${full ? ' class="full"' : ''}><label for="${k}">${FIELD_LABELS[k]}${required ? ' *' : ''}</label><input type="${type}" id="${k}" name="${k}" value="${esc(f[k])}" ${required ? 'required' : ''} autocomplete="off"></div>`;
+const input = (f, k, type = 'text', full = false) => {
+    const required = REQUIRED.includes(k);
+    return `<div${full ? ' class="full"' : ''}><label for="${k}">${FIELD_LABELS[k]}${required ? ' *' : ''}</label><input type="${type}" id="${k}" name="${k}" value="${esc(f[k])}" ${required ? 'required' : ''} autocomplete="off"></div>`;
+};
 /** The live form the customer fills in and signs. Posts JSON back to the same URL. */
 export function formPage(v, postUrl) {
     const f = v.fields;
@@ -103,29 +109,29 @@ ${letterhead(v.letterhead)}
 <form id="f">
 <h2>Section 1 - Your company information</h2>
 <div class="grid">
-${input(f, 'company_name', 'text', true, true)}
+${input(f, 'company_name', 'text', true)}
 ${input(f, 'incident_location', 'text', true)}
 ${input(f, 'unit_no')}${input(f, 'plate')}
 ${input(f, 'insurer')}${input(f, 'policy_no')}
-${input(f, 'rep_name', 'text', true, true)}
+${input(f, 'rep_name', 'text', true)}
 ${input(f, 'rep_title')}${input(f, 'waste_type')}
 </div>
 <h2>Section 2 - Representative contact information</h2>
 <div class="grid">
 ${input(f, 'office_phone', 'tel')}${input(f, 'cell_phone', 'tel')}
-${input(f, 'fax', 'tel')}${input(f, 'email', 'email', false, true)}
+${input(f, 'fax', 'tel')}${input(f, 'email', 'email')}
 </div>
 ${depositBlock(v)}
 <h2>Section 4 - Authorization &amp; signature</h2>
 ${legal(v.letterhead.name)}
-<div class="grid">${input(f, 'print_name', 'text', false, true)}${input(f, 'sign_title')}</div>
+<div class="grid">${input(f, 'print_name')}${input(f, 'sign_title')}</div>
 <label style="margin-top:12px">Signature *</label>
 <div class="tabs noprint"><button type="button" id="tabDraw" class="on">Draw</button><button type="button" id="tabType">Type your name</button></div>
 <div id="draw"><canvas id="pad" width="700" height="170"></canvas><div class="small">Sign with your finger, a mouse or a trackpad. <a href="#" id="clear">Clear</a></div></div>
 <div id="type" style="display:none"><input type="text" id="typedName" placeholder="Type your full name" autocomplete="off"><div class="typed" id="typedPreview">&nbsp;</div><div class="small">Typing your name here is your electronic signature.</div></div>
 <div class="err" id="err"></div>
 <button class="btn" id="go" type="submit">Sign and send</button>
-<p class="small">Signing is timestamped by ${esc(v.letterhead.name)}'s server. Your device, time zone and network address are recorded with the signature.</p>
+<p class="small">* required. Signing is timestamped by ${esc(v.letterhead.name)}'s server. Your device, time zone and network address are recorded with the signature.</p>
 </form>
 <div class="foot">Questions? Call ${esc(v.letterhead.phone ?? '')}${v.letterhead.website ? ` or visit ${esc(v.letterhead.website)}` : ''}</div>
 </div>
