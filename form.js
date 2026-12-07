@@ -12,7 +12,7 @@
 // sender requires the deposit it is written as the first line of the Scope of Work, otherwise it is left off.
 export const FIELDS = [
     'job_no', 'job_date', 'job_time', 'job_po',
-    'cust_company', 'cust_phone', 'cust_addr', 'cust_email', 'cust_rep', 'cust_title', 'cust_ins',
+    'cust_company', 'cust_phone', 'cust_addr', 'cust_email', 'cust_rep', 'cust_title', 'cust_ins', 'ins_policy', 'ins_phone',
     'site_name', 'site_loc', 'site_county', 'site_product', 'site_qty', 'site_agency', 'site_incident',
     'm_pave', 'm_soil', 'm_ditch', 'm_water', 'm_drain', 'm_other', 'm_other_txt',
     'scope_of_work', 'sig_print', 'sig_phone',
@@ -21,7 +21,7 @@ export const CHECKBOXES = ['m_pave', 'm_soil', 'm_ditch', 'm_water', 'm_drain', 
 /** The fields the office prefills from the call; the customer may change them. */
 export const PREFILLED = ['job_no', 'job_date', 'job_time', 'cust_company', 'cust_phone', 'cust_addr', 'cust_email', 'cust_rep', 'site_name', 'site_loc', 'site_product', 'site_qty', 'm_pave', 'm_soil', 'm_ditch', 'm_water', 'm_drain', 'scope_of_work'];
 /** What the customer must fill in before signing. */
-export const REQUIRED = ['cust_company', 'cust_phone', 'cust_email', 'cust_rep', 'cust_title', 'sig_print', 'sig_phone'];
+export const REQUIRED = ['cust_company', 'cust_phone', 'cust_email', 'cust_rep', 'cust_title', 'ins_policy', 'ins_phone', 'sig_print', 'sig_phone'];
 export const missingRequired = (f) => REQUIRED.filter((k) => !f[k]?.trim());
 export const FIELD_LABELS = {
     job_no: 'Pro Spill job / invoice no.',
@@ -34,7 +34,9 @@ export const FIELD_LABELS = {
     cust_email: 'Email',
     cust_rep: 'Authorized representative (print)',
     cust_title: 'Title',
-    cust_ins: 'Insurance carrier / claim no. (if known)',
+    cust_ins: 'Insurance carrier / claim no.',
+    ins_policy: 'Policy #',
+    ins_phone: 'Insurance phone #',
     site_name: 'Site / project name',
     site_loc: 'Location / address / mile marker',
     site_county: 'County / state',
@@ -158,7 +160,7 @@ ${letterhead(v.letterhead)}
 <h2>1. Job information</h2>
 <div class="grid">${input(f, 'job_no')}${input(f, 'job_date')}${input(f, 'job_time')}${input(f, 'job_po')}</div>
 <h2>2. Customer (party authorizing the work and responsible for payment)</h2>
-<div class="grid">${input(f, 'cust_company', 'text', true)}${input(f, 'cust_phone', 'tel')}${input(f, 'cust_email', 'email')}${input(f, 'cust_addr', 'text', true)}${input(f, 'cust_rep')}${input(f, 'cust_title')}${input(f, 'cust_ins', 'text', true)}</div>
+<div class="grid">${input(f, 'cust_company', 'text', true)}${input(f, 'cust_phone', 'tel')}${input(f, 'cust_email', 'email')}${input(f, 'cust_addr', 'text', true)}${input(f, 'cust_rep')}${input(f, 'cust_title')}${input(f, 'cust_ins', 'text', true)}${input(f, 'ins_policy')}${input(f, 'ins_phone', 'tel')}</div>
 <h2>3. Site and incident information</h2>
 <div class="grid">${input(f, 'site_name')}${input(f, 'site_loc')}${input(f, 'site_county')}${input(f, 'site_product')}${input(f, 'site_qty')}${input(f, 'site_agency')}${input(f, 'site_incident')}</div>
 <label style="margin-top:10px">Media impacted</label>
@@ -225,7 +227,7 @@ ${opts.thanks ? `<div class="noprint" style="background:#E8F7EC;border:1px solid
 ${letterhead(v.letterhead)}
 <p class="small">Job #${esc(v.jobNo)}${v.sentByName ? ` · sent by ${esc(v.sentByName)}` : ''} · ${stamp(v.sentAt)}</p>
 <h2>1. Job information</h2><div class="grid">${row('job_no')}${row('job_date')}${row('job_time')}${row('job_po')}</div>
-<h2>2. Customer</h2><div class="grid">${row('cust_company', true)}${row('cust_phone')}${row('cust_email')}${row('cust_addr', true)}${row('cust_rep')}${row('cust_title')}${row('cust_ins', true)}</div>
+<h2>2. Customer</h2><div class="grid">${row('cust_company', true)}${row('cust_phone')}${row('cust_email')}${row('cust_addr', true)}${row('cust_rep')}${row('cust_title')}${row('cust_ins', true)}${row('ins_policy')}${row('ins_phone')}</div>
 <h2>3. Site and incident information</h2><div class="grid">${row('site_name')}${row('site_loc')}${row('site_county')}${row('site_product')}${row('site_qty')}${row('site_agency')}${row('site_incident')}<div class="full"><label>Media impacted</label><div class="val">${esc(media)}</div></div></div>
 <h2>4. Scope of work</h2><div class="val">${esc(scopeForPdf(v)) || '&nbsp;'}</div>
 <h2>5. Authorization</h2>
