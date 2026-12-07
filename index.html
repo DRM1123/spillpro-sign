@@ -27,7 +27,7 @@
       .then(async (r) => [r.status, await r.json().catch(() => ({}))])
       .then(([status, j]) => {
         if (status !== 200 || !j.view) { show(j.error || 'This link is not valid.', ''); return; }
-        if (j.view.status === 'signed') render(signedHtml(j.view, { thanks: q.get('done') === '1' }));
+        if (j.view.status === 'signed') render(signedHtml(j.view, { thanks: q.get('done') === '1', pdfUrl: j.pdfUrl || null }));
         else render(formPage(j.view, `${API}?t=${encodeURIComponent(token)}`));
       })
       .catch(() => show('Could not reach the server.', 'Check your connection and try again.'));
