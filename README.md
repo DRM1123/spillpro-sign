@@ -1,3 +1,5 @@
+**Retired 2026-12-20.** New authorization links go to `https://sign.prospillrecovery.com/<job>/authorization/<token>` (the Spill PRO console's host under the company's domain). This page stays up only so links sent before that date keep working; it is no longer where new links point. The form code here is still generated from `pro-spill-ops/supabase/functions/_shared/authorizationForm.ts`.
+
 # spillpro-sign
 
 The public signing page for Spill PRO's Responsible Party Authorization. Static: `index.html` plus

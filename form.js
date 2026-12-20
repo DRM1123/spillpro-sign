@@ -209,7 +209,7 @@ ${termsHtml(v.letterhead.name)}
     var go=document.getElementById('go');go.disabled=true;go.textContent='Sending…';
     fetch(${JSON.stringify(postUrl)},{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:fields,signature:sig,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')})})
       .then(function(r){return r.json().then(function(j){return [r.ok,j];});})
-      .then(function(x){if(!x[0]||!x[1].ok){throw new Error((x[1]&&x[1].error)||'Could not send.');}window.location.replace(window.location.href.split('#')[0]+'&done=1');})
+      .then(function(x){if(!x[0]||!x[1].ok){throw new Error((x[1]&&x[1].error)||'Could not send.');}var h=window.location.href.split('#')[0];window.location.replace(h+(h.indexOf('?')>=0?'&':'?')+'done=1');})
       .catch(function(ex){err.textContent=ex.message||'Could not send. Try again.';go.disabled=false;go.textContent='Sign and send';});
   };
 })();
